@@ -1,0 +1,39 @@
+<main class="store">
+  <header class="store-header">
+    <h1>حجز المنتجات</h1>
+    <p>اختار منتج، وشوف حالة الطلب ورقم الحجز بعد تأكيده.</p>
+  </header>
+  <section class="profile-bar" aria-labelledby="profile-label">
+    <div>
+      <h2 id="profile-label">الحساب التجريبي</h2>
+      <p aria-live="polite">{{ session().name || 'اختار حساب عشان تبدأ.' }}</p>
+    </div>
+    <div class="profile-actions">
+      <button type="button" [disabled]="!sessionReady() || signingIn() || pending() !== null"
+        [attr.aria-pressed]="session().name === 'ندى'" (click)="selectProfile('student-a')">ندى</button>
+      <button type="button" [disabled]="!sessionReady() || signingIn() || pending() !== null"
+        [attr.aria-pressed]="session().name === 'عمر'" (click)="selectProfile('student-b')">عمر</button>
+    </div>
+  </section>
+  @if (feedback(); as notice) {
+    <p class="feedback" [attr.data-tone]="notice.tone" role="status">{{ notice.text }}</p>
+  }
+  <section class="catalog" aria-label="المنتجات" [attr.aria-busy]="loading()">
+    @if (catalogFailed()) {
+      <p>المنتجات ما ظهرتش. <button type="button" (click)="loadProducts()">أعد التحميل</button></p>
+    } @else if (loading() && !products().length) {
+      <p role="status">جاري تحميل المنتجات…</p>
+    } @else {
+      @for (product of products(); track product.id) {
+        <app-product-card [product]="product" [pending]="pending() === product.id"
+          [retry]="hasPendingAttempt(product.id)"
+          [disabled]="!session().name || signingIn() || pending() !== null" (reserve)="reserve($event)" />
+      } @empty {
+        <p>مافيش منتجات معروضة دلوقتي.</p>
+      }
+      @if (nextAfter(); as cursor) {
+        <button type="button" [disabled]="loading()" (click)="loadProducts(cursor)">منتجات أكتر</button>
+      }
+    }
+  </section>
+</main>

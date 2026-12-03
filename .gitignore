@@ -1,0 +1,9 @@
+.artifacts/
+recordings/
+node_modules/
+dist/
+.angular/
+bin/
+obj/
+*.sqlite3*
+.DS_Store
